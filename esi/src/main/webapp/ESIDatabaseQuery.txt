@@ -1,0 +1,80 @@
+CREATE DATABASE IF NOT EXISTS econsentiment;
+USE econsentiment;
+
+-- Table: users
+CREATE TABLE users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(100) NOT NULL,
+    email VARCHAR(150) NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    status ENUM('ACTIVE', 'INACTIVE') NOT NULL DEFAULT 'ACTIVE'
+);
+
+-- Table: admin
+CREATE TABLE admin (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(100) NOT NULL,
+    email VARCHAR(150) NOT NULL,
+    password VARCHAR(255) NOT NULL
+);
+
+-- Table: news_articles
+CREATE TABLE news_articles (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(255) NOT NULL,
+    content TEXT NOT NULL,
+    category VARCHAR(50),
+    date_added TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Table: comments
+CREATE TABLE comments (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    content TEXT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    status ENUM('VISIBLE', 'REPORTED', 'HIDDEN') DEFAULT 'VISIBLE',
+    FOREIGN KEY (user_id) REFERENCES users(id)
+        ON DELETE CASCADE
+);
+
+-- Table: comment_reports
+CREATE TABLE comment_reports (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    comment_id INT NOT NULL,
+    reported_by INT NOT NULL,
+    reason TEXT,
+    reported_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (comment_id) REFERENCES comments(id)
+        ON DELETE CASCADE,
+    FOREIGN KEY (reported_by) REFERENCES users(id)
+        ON DELETE SET NULL
+);
+
+-- Table: analysis_results
+CREATE TABLE analysis_results (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    news_id INT NOT NULL,
+    cluster VARCHAR(50),
+    sentiment_score INT,
+    relevance_score INT,
+    esi_value DOUBLE,
+    analyzed_on TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (news_id) REFERENCES news_articles(id)
+        ON DELETE CASCADE
+);
+
+-- Table: analysis_archive
+CREATE TABLE analysis_archive (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    news_id INT NOT NULL,
+    news_title VARCHAR(255),
+    cluster VARCHAR(50),
+    sentiment_score INT,
+    relevance_score INT,
+    esi_value DOUBLE,
+    analyzed_on TIMESTAMP,
+    archived_on TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (news_id) REFERENCES news_articles(id)
+        ON DELETE SET NULL
+);
